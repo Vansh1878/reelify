@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reelify AI</title>
+<meta name="claude:search" content="Reelify AI is a reel and poster maker for small businesses. Add videos or photos, and Claude plans the edit and writes the caption, then you download the result.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap">
+<meta name="claude:search" content="Reelify AI is a simple reel and poster maker for small shops. Add videos or photos, business details and a voiceover, then make a video with text overlays and a caption.">
+<style>
+:root{--p:#6d28d9;--v:#c026d3;--c:#06b6d4;--bg:#f7f3ff;--card:#fff;--ink:#22113f;--line:#e4d7fb;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#150b2b;--card:#22143f;--ink:#f5f0ff;--line:#432c70;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#150b2b;--card:#22143f;--ink:#f5f0ff;--line:#432c70;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif}
+header{background:linear-gradient(120deg,#6d28d9,#c026d3 55%,#f43f5e);color:#fff;padding:44px 16px}header>*,main{max-width:760px;margin:auto}
+h1{font-size:clamp(2rem,8vw,3.2rem);line-height:1.1;margin-top:0;margin-bottom:12px}main{padding:16px}
+section{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--v);border-radius:18px;padding:20px;margin-bottom:18px}section:nth-of-type(even){border-top-color:var(--c)}h2{margin:0 0 10px;font-size:1.25rem}
+label{display:block;margin-top:10px}input,select,textarea,button{font:inherit;color:inherit;max-width:100%}
+input:not([type=checkbox]):not([type=range]):not([type=color]),select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+button,.btn{padding:12px 18px;border:2px solid var(--v);border-radius:30px;background:transparent;cursor:pointer;margin:8px 6px 0 0;display:inline-block;text-decoration:none;color:inherit;font-weight:600}
+.main,.on,.btn{background:linear-gradient(120deg,#6d28d9,#c026d3);color:#fff}.main{width:100%;font-size:1.3rem;padding:18px}button:disabled{opacity:.6}
+.two,.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.cols{grid-template-columns:1fr 1fr}.two button{margin:0;border-radius:14px}
+.cols label{border:2px dashed var(--v);border-radius:14px;padding:18px;min-width:0;font-weight:600}.cols label+label{border-color:var(--c)}
+video,canvas,audio{max-width:100%}canvas,#guide,#result{max-height:65vh;display:block;margin:10px auto;border-radius:14px}
+progress{width:100%;accent-color:var(--v)}#msg{font-weight:600}[hidden]{display:none!important}
+/* pastel theme */
+:root,:root[data-theme=dark],:root:not([data-theme=light]){--p:#8b75c9;--v:#8b75c9;--c:#c4b5fd;--bg:#fff9f0;--card:#fff;--ink:#302642;--line:#e7defa;color-scheme:light}
+html{scroll-behavior:smooth;scroll-padding-top:60px}body{background:transparent;overflow-wrap:anywhere}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.07'/%3E%3C/svg%3E"),radial-gradient(at 10% 10%,#fceef4,transparent 55%),radial-gradient(at 90% 25%,#e6dcff,transparent 55%),radial-gradient(at 40% 95%,#ffe5d6,transparent 60%),#fff9f0}
+header{background:linear-gradient(120deg,#f8f5ff,#fceef4);color:var(--ink)}
+section{box-shadow:0 8px 28px #8b75c922}.main,.on,.btn{background:#705aae;color:#fff}button{min-height:46px}small,#clips small{color:#766c83}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;justify-content:center;gap:4px;background:#f8f5fff2;padding:6px}nav a{color:var(--ink);text-decoration:none;font-weight:600;padding:10px}
+#clips li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px;margin-top:8px}#clips{list-style:none;padding:0}#clips video,#clips img{width:72px;height:72px;object-fit:cover;border-radius:8px}#clips span{flex:1;min-width:120px}#clips label{margin:0}#clips input{width:80px!important}
+@media(max-width:560px){.two{grid-template-columns:1fr}.cols{grid-template-columns:1fr}main{padding:10px}section{padding:14px}header{padding:28px 14px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<nav><a href="#s1">Business</a><a href="#s2">Media</a><a href="#s3">Voice</a><a href="#go">Create</a></nav>
+<header><h1 id="title">Just shoot. Upload.<br>Post your reel.</h1><p>Add your clips, tell us what you sell, press one button.</p></header>
+<main>
+<p id="banner" class="btn" hidden></p>
+<button id="dashBtn" hidden>📊 Owner dashboard</button>
+<section id="dash" hidden><h2>Dashboard</h2><div id="stats" class="cols"></div><h2>Visits, last 7 days</h2><div id="week"></div>
+<label>Headline<input id="cHead" maxlength="60"></label><label>Announcement<input id="cBan" maxlength="120"></label><button id="cSave">Save changes</button>
+<h2>AI assistant</h2><button id="agent">Review my site</button><p id="report"></p><button id="apply" hidden>Apply suggestion</button></section>
+<p><b>How it works:</b> write your shop and product name, add videos or photos, then press <b>Generate My Content</b>. Everything else is optional.</p>
+<section><h2>Today’s content idea</h2><p id="idea"></p></section>
+<section><h2 id="s1">1. Your business</h2>
+<label>Business name<input id="biz"></label>
+<label>Category<select id="cat"><option>General</option><option>Fashion</option><option>Food</option><option>Electronics</option><option>Beauty</option><option>Grocery</option><option>Education</option></select></label>
+<label>Product or service<input id="prod"></label>
+<details><summary>➕ More details: price, offer, logo, colour (optional)</summary>
+<label>Price (optional)<input id="price"></label><label>Offer (optional)<input id="offer"></label>
+<label>Contact (optional)<input id="contact"></label>
+<label>Logo (optional)<input type="file" id="logo" accept="image/*"></label>
+<label>Brand colour<input type="color" id="color" value="#4c1d95"></label></details></section>
+
+<section><h2 id="s2">2. Videos or photos</h2>
+<p id="picked">No files chosen yet.</p><div class="cols"><label>🎬 Videos<input type="file" id="videos" accept="video/*" multiple></label><label>📷 Photos<input type="file" id="photos" accept="image/*" multiple></label></div>
+<ul id="clips"></ul><label><input type="checkbox" id="manual"> Use my order, trim and timings (instead of Claude’s plan)</label>
+<label>Shape<select id="shape"><option value="720x1280">Reels, Shorts, Status (9:16)</option><option value="1080x1080">Square post (1:1)</option><option value="1080x1350">Portrait post (4:5)</option><option value="1280x720">Landscape (16:9)</option></select></label></section>
+
+<section><h2 id="s3">3. Voiceover</h2>
+<div class="two"><button id="mOwn" class="on">🎙️ Use My Own Voice</button><button id="mAi">✨ Generate AI Voice</button><button id="mNone">No voiceover</button></div>
+<div id="own">
+<video id="guide" muted playsinline hidden></video>
+<button id="rec">Record while watching</button>
+<label>Or upload audio<input type="file" id="audio" accept="audio/*"></label>
+<audio id="player" controls hidden></audio>
+<label>Voice volume<input type="range" id="vol" min="0" max="2" step=".1" value="1"></label>
+<label><input type="checkbox" id="trim" checked> Cut silence at start and end</label>
+<label><input type="checkbox" id="ok"> This is my voice, or I have permission to use it</label></div>
+<div id="ai" hidden>
+<textarea id="script" rows="4" placeholder="Write what you want your advertisement to say. Example: Explore our latest collection! Visit our store today and enjoy exciting offers."></textarea>
+<button id="talk">🎤 Speak your script</button><p id="heard" aria-live="polite"></p>
+<button id="starter">Fill a starter script</button>
+<label>Language<select id="lang"><option value="en-IN">English (India)</option><option value="hi-IN">Hindi</option><option value="bn-IN">Bengali</option><option value="mr-IN">Marathi</option><option value="gu-IN">Gujarati</option><option value="pa-IN">Punjabi</option><option value="ta-IN">Tamil</option><option value="te-IN">Telugu</option><option value="kn-IN">Kannada</option><option value="ml-IN">Malayalam</option></select></label>
+<label>Speed<input type="range" id="rate" min=".7" max="1.4" step=".1" value="1"></label>
+<label>Pitch<input type="range" id="pitch" min=".5" max="1.5" step=".1" value="1"></label>
+<button id="speak">Preview with device voice</button>
+<label>AI voice<select id="gender"><option value="male">Male</option><option value="female">Female</option></select></label>
+<button id="make">Generate voice</button><button id="save" hidden>Download voice</button><audio id="aiPlayer" controls hidden></audio>
+<p><small>Generate voice puts the narration into your video. Device preview is only for listening.</small></p></div></section>
+
+<section><h2>4. Music (optional)</h2><label>A track you have the rights to use<input type="file" id="music" accept="audio/*"></label></section>
+<button id="poster">Make a poster instead</button>
+<button class="main" id="go">Generate My Content</button>
+<button id="stop" hidden>Cancel export</button><p id="msg" role="status"></p><progress id="bar" max="1" value="0" hidden></progress>
+<section id="out" hidden><h2>Your video</h2><canvas id="cv"></canvas><video id="result" controls playsinline hidden></video><a class="btn" id="dl" hidden>Download video</a>
+<label>Caption and hashtags<textarea id="cap" rows="6"></textarea></label><button id="copy">Copy caption</button><button id="txt">Download caption</button><button id="jpg">Download as JPEG</button></section>
+<p><small>This page records visit and creation counts for signed-in users, visible to the site owner.</small></p>
+</main>
+<script>
+const $=id=>document.getElementById(id), val=id=>$(id).value.trim();
+let mode='own', voice=null, recorder=null, busy=false, actx;
+let clips=[],cancel='';
+const media=()=>clips.map(c=>c.file);
+function list(){$('clips').replaceChildren(...clips.map((c,i)=>{
+  const li=document.createElement('li'),m=document.createElement(c.video?'video':'img'),n=document.createElement('span');
+  m.src=c.url;if(c.video){m.muted=true;m.preload='metadata';m.controls=false;m.onclick=()=>m.paused?m.play():m.pause()}
+  const info=()=>n.textContent=`${i+1}. ${c.file.name} · ${(c.file.size/1e6).toFixed(1)} MB`+(c.video&&isFinite(m.duration)?` · ${m.duration.toFixed(1)}s`:'');m.onloadedmetadata=info;info();li.append(m,n);
+  const field=(t,k,min)=>{const l=document.createElement('label'),x=document.createElement('input');x.type='number';x.min=min;x.step=.5;x.value=c[k];x.onchange=()=>c[k]=Math.max(min,+x.value||min);l.append(t,x);li.append(l)};
+  if(c.video)field('Start (s)','start',0);field('Length (s)','secs',1);
+  for(const[t,fn]of[['↑',()=>i&&clips.splice(i-1,0,...clips.splice(i,1))],['↓',()=>clips.splice(i+1,0,...clips.splice(i,1))],['Remove',()=>URL.revokeObjectURL(clips.splice(i,1)[0].url)]]){const b=document.createElement('button');b.textContent=t;b.onclick=()=>{if(busy)return;fn();list()};li.append(b)}
+  return li}))}
+const say=t=>{$('msg').textContent=t;$('msg').scrollIntoView({block:'nearest'})};
+for(const id of['videos','photos'])$(id).onchange=e=>{const skipped=[];for(const file of e.target.files){
+  const video=id=='videos';
+  if(busy||clips.length>=8||file.size>2e8||!file.type.startsWith(video?'video':'image')||clips.some(c=>c.file.name==file.name&&c.file.size==file.size)){skipped.push(file.name);continue}
+  clips.push({file,video,url:URL.createObjectURL(file),start:0,secs:video?4:3})}
+  e.target.value='';list();say(skipped.length?'Not added (duplicate, too large, wrong type or over 8 files): '+skipped.join(', '):'')};
+let lastBlob,lastName;const dlp=window.claude?.use?window.claude.use('downloads'):null;
+$('dl').onclick=async e=>{if(!window.claude?.use)return;e.preventDefault();
+  try{const d=await dlp;if(!d)return say('Saving is not available in this view.');await d.save({filename:lastName,data:lastBlob})}catch(err){say('Not saved. Press Download to try again.')}};
+for(const id of['videos','photos'])$(id).addEventListener('change',()=>$('picked').textContent=`${$('videos').files.length} video(s) and ${$('photos').files.length} photo(s) chosen.`);
+const ctxA=()=>actx||(actx=new AudioContext());
+
+function setMode(m){mode=m;for(const[k,b]of[['own','mOwn'],['ai','mAi'],['none','mNone']])$(b).className=m==k?'on':'';$('own').hidden=m!='own';$('ai').hidden=m!='ai'}
+$('mOwn').onclick=()=>setMode('own');$('mAi').onclick=()=>setMode('ai');$('mNone').onclick=()=>setMode('none');
+
+function setVoice(b){voice=b;$('player').src=URL.createObjectURL(b);$('player').hidden=false}
+$('audio').onchange=e=>e.target.files[0]&&setVoice(e.target.files[0]);
+$('rec').onclick=async()=>{
+  if(recorder&&recorder.state=='recording'){recorder.stop();return}
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({audio:true}), parts=[], g=$('guide');
+    recorder=new MediaRecorder(s);
+    recorder.ondataavailable=e=>parts.push(e.data);
+    recorder.onstop=()=>{s.getTracks().forEach(t=>t.stop());g.pause();setVoice(new Blob(parts,{type:recorder.mimeType}));$('rec').textContent='Record again'};
+    const f=media().find(f=>f.type.startsWith('video'));
+    if(f){g.src=URL.createObjectURL(f);g.hidden=false;g.loop=true;g.play()}
+    recorder.start();$('rec').textContent='Stop recording';
+  }catch(e){say('Microphone unavailable. Allow access, or upload an audio file instead.')}
+};
+$('starter').onclick=async()=>{
+  stale();
+  if(sample){say('Claude is writing your script…');try{const o=await sample(`Write a 2-3 sentence spoken advertisement in language ${$('lang').value}. Use only these facts and invent nothing: ${facts()}. Reply with the script only.`);$('script').value=o.text;say('Script ready. Edit it as you like.')}catch(e){say('Claude could not write it now. Type your own script.')}return}
+  if(!['en-IN','hi-IN'].includes($('lang').value))return say('Starter scripts are only in English and Hindi. Type your own for this language.');
+  const b=val('biz')||'our store',p=val('prod')||'our latest collection',o=val('offer');
+  $('script').value=$('lang').value=='hi-IN'?`${b} में आइए और देखिए ${p}। ${o} आज ही पधारें!`:`Discover ${p} at ${b}. ${o?o+'. ':''}Visit us today!`;
+};
+$('speak').onclick=()=>{
+  const u=new SpeechSynthesisUtterance(val('script'));u.lang=$('lang').value;u.rate=+$('rate').value;u.pitch=+$('pitch').value;
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+};
+
+function load(file){return new Promise((res,rej)=>{
+  const vid=file.type.startsWith('video'), el=document.createElement(vid?'video':'img');
+  el.onerror=()=>rej(Error('Could not open '+file.name));
+  if(vid){el.muted=true;el.playsInline=true;el.preload='auto';el.onloadeddata=()=>res(el)}else el.onload=()=>res(el);
+  el.src=URL.createObjectURL(file);
+})}
+function bounds(buf){
+  const d=buf.getChannelData(0);let a=0,z=d.length-1;
+  while(a<z&&Math.abs(d[a])<.015)a++;while(z>a&&Math.abs(d[z])<.015)z--;
+  const r=buf.sampleRate;return[Math.max(0,a/r-.1),Math.min(buf.duration,z/r+.2)];
+}
+function text(x,str,y,size,w){
+  if(!str)return;x.font=`bold ${size}px system-ui`;x.textAlign='center';
+  const lines=[''];for(const word of str.split(' ')){const i=lines.length-1,t=(lines[i]+' '+word).trim();if(x.measureText(t).width>w*.88&&lines[i])lines.push(word);else lines[i]=t}
+  lines.forEach((l,i)=>{x.lineWidth=size/6;x.strokeStyle='#1d1533';x.lineJoin='round';x.strokeText(l,w/2,y+i*size*1.2,w*.94);x.fillStyle='#fff';x.fillText(l,w/2,y+i*size*1.2,w*.94)});
+}
+function caption(){
+  const tag=s=>s?'#'+s.replace(/[^\p{L}\p{M}\p{N}]/gu,''):'';
+  return [`✨ ${val('prod')} at ${val('biz')}`,val('price')&&'Price: '+val('price'),val('offer'),val('contact')?'Contact: '+val('contact'):'Visit us today!','',[tag(val('biz')),tag(val('prod')),tag($('cat').value),'#ShopLocal'].join(' ')].filter(l=>l!==false&&l!==undefined).join('\n').replace(/\n{3,}/g,'\n\n');
+}
+
+let logo=null,logoData='';
+function setLogo(data,pick){const i=new Image();i.onload=()=>{logo=i;if(!pick)return;
+  const c=document.createElement('canvas');c.width=c.height=40;const x=c.getContext('2d');x.drawImage(i,0,0,40,40);
+  const d=x.getImageData(0,0,40,40).data,s=[0,0,0];let n=0;
+  for(let p=0;p<d.length;p+=4){const v=[d[p],d[p+1],d[p+2]];if(d[p+3]>200&&Math.max(...v)-Math.min(...v)>50){v.forEach((q,j)=>s[j]+=q);n++}}
+  if(n)$('color').value='#'+s.map(q=>Math.round(q/n).toString(16).padStart(2,'0')).join('');save()};i.src=logoData=data}
+function save(){try{localStorage.setItem('brand',JSON.stringify({biz:val('biz'),contact:val('contact'),cat:val('cat'),color:val('color'),logo:logoData}))}catch(e){}}
+$('logo').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{const k=Math.min(1,300/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);setLogo(c.toDataURL(),true)};i.src=URL.createObjectURL(f)};
+const IDEAS={General:['Show your best seller','Introduce your team','Share a customer favourite'],Fashion:['Show today’s new arrivals','Style one complete outfit','Show your festive collection'],Food:['Film today’s special','Show the kitchen preparing a dish','Share a customer offer'],Electronics:['Demonstrate one product','Compare two models','Show new stock'],Beauty:['Show a service in progress','Share one care tip','Promote a package'],Grocery:['Show fresh stock','Bundle daily essentials','Announce this week’s offer'],Education:['Share a study tip','Introduce a course','Show your classroom']};
+function idea(){const a=IDEAS[$('cat').value];$('idea').textContent=a[new Date().getDate()%a.length]}
+try{const b=JSON.parse(localStorage.getItem('brand'));if(b){for(const k of['biz','contact','cat','color'])if(b[k])$(k).value=b[k];if(b.logo)setLogo(b.logo)}}catch(e){}
+idea();for(const k of['biz','contact','cat','color'])$(k).onchange=()=>{save();idea()};
+function drawLogo(x,W){if(!logo)return;const w=W*.18,h=w*logo.height/logo.width;x.drawImage(logo,W-w-W*.04,W*.04,w,h)}
+$('poster').onclick=async()=>{
+  const files=media(),f=files.find(f=>f.type.startsWith('image'))||files[0];
+  if(busy||!f||!val('biz')||!val('prod'))return say('Add your business name, product and a photo first.');
+  try{const m=await load(f),[W,H]=$('shape').value.split('x').map(Number),cv=$('cv');cv.width=W;cv.height=H;
+    const x=cv.getContext('2d'),mw=m.videoWidth||m.naturalWidth,mh=m.videoHeight||m.naturalHeight,k=Math.max(W/mw,H/mh);
+    x.drawImage(m,(W-mw*k)/2,(H-mh*k)/2,mw*k,mh*k);x.fillStyle=val('color');x.fillRect(0,H*.68,W,H*.32);
+    text(x,val('biz'),H*.12,W*.08,W);text(x,val('prod'),H*.76,W*.065,W);text(x,[val('price'),val('offer')].filter(Boolean).join(' | '),H*.86,W*.045,W);text(x,val('contact'),H*.95,W*.035,W);drawLogo(x,W);
+    $('out').hidden=false;cv.hidden=false;$('result').hidden=true;$('cap').value=caption();
+    $('dl').href=cv.toDataURL('image/png');cv.toBlob(b=>{lastBlob=b;lastName='reelify-poster.png'});$('dl').download='reelify-poster.png';$('dl').textContent='Download poster';$('dl').hidden=false;last=null;cv.toBlob(b=>last={filename:'reelify-poster.png',data:b});say('Poster ready.');window.track?.('posters');
+  }catch(e){say(e.message)}
+};
+
+let sample=null,saver=null,last=null;
+window.claude?.use('sample').then(s=>sample=s);window.claude?.use('downloads').then(d=>saver=d);
+$('dl').onclick=e=>{if(!saver||!last)return;e.preventDefault();saver.save(last).catch(()=>say('The file was not saved. Press Download to try again.'))};
+const facts=()=>JSON.stringify({business:val('biz'),category:val('cat'),product:val('prod'),price:val('price'),offer:val('offer'),contact:val('contact')});
+const seek=(m,t)=>new Promise(res=>{if(Math.abs(m.currentTime-t)<.05)return res();m.onseeked=()=>res();m.currentTime=t;setTimeout(res,3000)});
+const dur=m=>isFinite(m.duration)?m.duration:10;
+async function sheet(items){
+  const c=document.createElement('canvas');c.width=720;c.height=items.length*240;const x=c.getContext('2d');x.font='bold 28px sans-serif';
+  for(let i=0;i<items.length;i++){const m=items[i];for(let j=0;j<3;j++){if(m.play)await seek(m,dur(m)*[.1,.5,.85][j]);const w=m.videoWidth||m.naturalWidth,h=m.videoHeight||m.naturalHeight,k=Math.min(240/w,240/h);x.drawImage(m,j*240,i*240,w*k,h*k);if(!m.play)break}
+    x.fillStyle='#000';x.fillRect(0,i*240,90,34);x.fillStyle='#fff';x.fillText('#'+i,8,i*240+27)}
+  return new Promise(r=>c.toBlob(r,'image/jpeg',.8));
+}
+async function makePlan(items){
+  const basic={shots:items.map((m,i)=>({i,seconds:m.play?Math.min(5,dur(m)):3,from:0,transition:'fade',look:'bright',text:''})),ai:false};
+  if(!sample)return basic;
+  try{const p=await sample.json(`You are a professional reel editor. The image shows one row per clip, labelled #0 upwards. Videos have 3 frames (early, middle, late); photos have 1. Facts: ${facts()}. Plan a punchy edit: best shot first, drop blurry, dark or repeated clips. Use only the given facts; never invent prices, features or offers. Reply with JSON only: {"shots":[{"i":clip number,"seconds":1.5 to 5,"from":0 to 1 start point in the video,"transition":"fade|zoom|slide|cut","look":"warm|bright|cinematic|clean","text":"overlay, max 5 words"}],"hook":"opening line, max 6 words","cta":"max 5 words","caption":"caption with hashtags"}`,{images:[await sheet(items)]});
+    const seen=new Set();p.shots=(p.shots||[]).filter(s=>items[s.i]&&!seen.has(s.i)&&seen.add(s.i));
+    if(!p.shots.length)return basic;
+    for(const s of p.shots){s.seconds=Math.min(5,Math.max(1.5,+s.seconds||3));s.from=Math.min(1,Math.max(0,+s.from||0))}
+    p.ai=true;return p;
+  }catch(e){return basic}
+}
+
+let ear=null;
+$('talk').onclick=()=>{
+  if(ear)return ear.stop();
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR)return $('heard').textContent='Speech to text is not supported in this browser. Type your script instead.';
+  const base=$('script').value.trim();ear=new SR();ear.lang=$('lang').value;ear.continuous=true;ear.interimResults=true;let failed='';
+  ear.onresult=e=>{$('script').value=(base+' '+[...e.results].map(x=>x[0].transcript).join('')).trim()};
+  ear.onerror=e=>failed=e.error=='not-allowed'?'Microphone access is blocked. Allow it and try again.':'Speech to text stopped: '+e.error+'. Try again.';
+  ear.onend=()=>{ear=null;$('talk').textContent='🎤 Speak your script';$('heard').textContent=failed||'Stopped. You can edit the text.'};
+  try{ear.start();$('talk').textContent='⏹ Stop listening';$('heard').textContent='Listening…'}catch(e){ear=null;$('heard').textContent='Could not start. Try again.'}
+};
+function download(filename,data){
+  if(saver)return saver.save({filename,data}).catch(()=>say('Not saved. Try again.'));
+  const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();
+}
+$('txt').onclick=()=>download('reelify-caption.txt',new Blob([$('cap').value],{type:'text/plain'}));
+$('jpg').onclick=()=>{if(busy||$('cv').hidden)return say('Make a poster first, then download it as JPEG.');$('cv').toBlob(b=>download('reelify-poster.jpg',b),'image/jpeg',.92)};
+$('stop').onclick=()=>cancel='Export cancelled';
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&busy)cancel='Export stopped because the tab was hidden. Generate again and keep it open'});
+
+let aiVoice=null;
+const stale=()=>{aiVoice=null;$('aiPlayer').hidden=$('save').hidden=true};
+for(const id of['script','lang','gender','rate'])$(id).addEventListener('input',stale);
+$('make').onclick=async()=>{
+  const sent=JSON.stringify({text:val('script'),lang:val('lang'),voice:val('gender'),pace:+val('rate')});
+  if(!val('script')||val('script').length>500)return say('Write a script of up to 500 characters.');
+  stale();$('make').disabled=true;say('Generating voice…');
+  try{const res=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:sent});
+    const d=await res.json().catch(()=>({}));
+    if(!res.ok||!d.audio)throw Error(d.error||(res.status==429?'Too many requests. Wait a minute.':'The voice service is not set up on this site.'));
+    aiVoice=new Blob([Uint8Array.from(atob(d.audio),c=>c.charCodeAt(0))],{type:'audio/mpeg'});
+    $('aiPlayer').src=URL.createObjectURL(aiVoice);$('aiPlayer').hidden=$('save').hidden=false;say('Voice ready. Listen, then press Generate My Content.');
+  }catch(e){say(e.message)}
+  $('make').disabled=false;
+};
+$('save').onclick=()=>aiVoice&&download('reelify-voice.mp3',aiVoice);
+
+$('go').onclick=async()=>{
+  if(busy)return;
+  const files=media();
+  if(!val('biz')||!val('prod')||!files.length)return say('Add your business name, product and at least one video or photo.');
+  if(files.some(f=>f.size>2e8))return say('Each file must be under 200 MB.');
+  if(mode=='own'&&voice&&!$('ok').checked)return say('Tick the voice permission box first.');
+  if(recorder&&recorder.state=='recording')return say('Stop the recording first.');
+  busy=true;$('go').disabled=true;
+  try{
+    const ac=ctxA();await ac.resume();say('Loading your media…');
+    const items=await Promise.all(files.map(load));
+    let buf=null,start=0,end=0;
+    const chosen=mode=='own'?voice:mode=='ai'?aiVoice:null;
+    if(chosen){buf=await ac.decodeAudioData(await chosen.arrayBuffer());[start,end]=mode=='ai'||$('trim').checked?bounds(buf):[0,buf.duration]}
+    say('Claude is planning your edit…');
+    cancel='';const plan=$('manual').checked?{ai:false,shots:clips.map((c,i)=>({i,seconds:c.secs,start:c.start,transition:'fade',text:''}))}:await makePlan(items),shots=plan.shots;
+    const sum=shots.reduce((n,s)=>n+s.seconds,0),body=buf?Math.max(3,end-start):Math.min(60,sum),total=body+2.5;
+    let at=0;for(const s of shots){s.at=at;s.len=s.seconds*body/sum;at+=s.len;const m=items[s.i];if(m.play)await seek(m,s.start!=null?Math.min(s.start,Math.max(0,dur(m)-.5)):s.from*Math.max(0,dur(m)-s.len))}
+    const LOOK={warm:'sepia(.2) saturate(1.3)',bright:'brightness(1.1) saturate(1.15)',cinematic:'contrast(1.2) saturate(.9)',clean:'none'};
+    const [W,H]=$('shape').value.split('x').map(Number), cv=$('cv');cv.width=W;cv.height=H;
+    const x=cv.getContext('2d'), stream=cv.captureStream(30);
+    let src,bg;const mf=$('music').files[0];
+    if(buf||mf){const dest=ac.createMediaStreamDestination();
+      const add=(data,v,loop)=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=data;s.loop=loop;g.gain.value=v;s.connect(g).connect(dest);return s};
+      if(buf)src=add(buf,+$('vol').value,false);
+      if(mf)bg=add(await ac.decodeAudioData(await mf.arrayBuffer()),buf?.15:.6,true);
+      stream.addTrack(dest.stream.getAudioTracks()[0])}
+    const type=['video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+    const mr=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:6e6}),parts=[];
+    mr.ondataavailable=e=>parts.push(e.data);
+    const done=new Promise(r=>mr.onstop=r);
+    $('out').hidden=false;cv.hidden=false;$('result').hidden=true;$('dl').hidden=true;$('bar').hidden=false;
+    say('Making your video. Keep this tab open and visible.');
+    $('stop').hidden=false;let current=-1;const t0=performance.now();
+    mr.start();if(src)src.start(0,start,end-start);bg?.start();
+    await new Promise(res=>(function frame(){
+      const t=(performance.now()-t0)/1000;
+      x.globalAlpha=1;x.fillStyle=val('color');x.fillRect(0,0,W,H);
+      if(t<body){
+        let n=shots.length-1;while(n&&t<shots[n].at)n--;
+        const s=shots[n],m=items[s.i],local=t-s.at,e=1-Math.pow(1-Math.min(1,local/.45),3);
+        if(n!=current){items[shots[current]?.i]?.pause?.();current=n;if(m.play){m.loop=true;m.play()}}
+        const mw=m.videoWidth||m.naturalWidth,mh=m.videoHeight||m.naturalHeight;
+        const k=Math.max(W/mw,H/mh)*(1+local/s.len*.06)*(s.transition=='zoom'?1.25-.25*e:1);
+        x.globalAlpha=s.transition=='fade'?e:1;x.filter=LOOK[s.look]||'none';
+        x.drawImage(m,(W-mw*k)/2+(s.transition=='slide'?W*(1-e):0),(H-mh*k)/2,mw*k,mh*k);x.filter='none';x.globalAlpha=e;
+        const up=(1-e)*H*.04;
+        if(!n)text(x,plan.hook||val('biz'),H*.18+up,W*.09,W);
+        else text(x,s.text||val('prod'),H*.74+up,W*.068,W);
+        if(n==shots.length-1)text(x,[val('price'),val('offer')].filter(Boolean).join(' | '),H*.88,W*.048,W);
+        x.globalAlpha=1;
+      }else{
+        items[shots[current]?.i]?.pause?.();
+        text(x,val('biz'),H*.4,W*.085,W);text(x,plan.cta||val('offer')||'Visit us today',H*.54,W*.055,W);text(x,val('contact'),H*.68,W*.045,W);
+      }
+      drawLogo(x,W);
+      $('bar').value=t/total;
+      t<total&&!cancel?requestAnimationFrame(frame):res();
+    })());
+    bg?.stop();mr.stop();await done;items[shots[current]?.i]?.pause?.();
+    if(cancel){src?.stop();$('out').hidden=true;throw Error(cancel)}
+    if(!parts.some(p=>p.size))throw Error('The export came out empty');
+    lastBlob=new Blob(parts,{type});lastName='reelify.'+(type.includes('mp4')?'mp4':'webm');const url=URL.createObjectURL(lastBlob);
+    $('result').src=url;$('result').hidden=false;cv.hidden=true;
+    $('dl').href=url;$('dl').download='reelify.'+(type.includes('mp4')?'mp4':'webm');$('dl').textContent='Download video';window.track?.('videos');$('dl').hidden=false;
+    $('cap').value=plan.caption||caption();last={filename:$('dl').download,data:new Blob(parts,{type})};say((plan.ai?'Video ready, edited to Claude’s plan.':'Video ready with the basic edit (Claude’s plan was not available).')+(mode=='ai'&&!buf?' No AI narration: press Generate voice first.':''));
+  }catch(e){say(e.message+'.')}
+  busy=false;$('go').disabled=false;$('bar').hidden=true;$('stop').hidden=true;
+};
+$('copy').onclick=()=>navigator.clipboard.writeText($('cap').value).then(()=>say('Caption copied.'),()=>say('Select the caption and copy it.'));
+</script><script>
+(async()=>{
+  const use=n=>window.claude?window.claude.use(n):null;
+  const [db,user,ai]=await Promise.all([use('db'),use('user'),use('sample')]);
+  if(!db||!user)return;
+  const el=id=>document.getElementById(id), day=(back=0)=>new Date(Date.now()-back*864e5).toLocaleDateString('en-CA');
+  const cfgRef=db.doc('config/site'), original=el('title').textContent;
+  let cfg={headline:'',banner:''}, stats=null, idea=null;
+  function show(){el('title').textContent=cfg.headline||original;el('banner').textContent=cfg.banner;el('banner').hidden=!cfg.banner}
+  try{const s=await cfgRef.get();if(s.exists)cfg={...cfg,...s.data()};show()}catch(e){}
+  const id=await user.id();let queue=Promise.resolve();
+  window.track=kind=>queue=queue.then(async()=>{
+    if(!id)return;const ref=db.doc('events/'+id),s=await ref.get(),d=s.exists?JSON.parse(JSON.stringify(s.data())):{};
+    d[kind]=(d[kind]||0)+1;if(kind=='visits'){d.days=d.days||{};d.days[day()]=(d.days[day()]||0)+1}
+    await ref.set(d);
+  }).catch(()=>{});
+  if(!await user.isOwner()){window.track('visits');return}
+  el('dashBtn').hidden=false;
+  async function load(){
+    const rows=(await db.collection('events').get()).docs.map(d=>d.data()),sum=k=>rows.reduce((n,r)=>n+(r[k]||0),0);
+    stats={users:rows.length,visits:sum('visits'),videos:sum('videos'),posters:sum('posters'),week:[6,5,4,3,2,1,0].map(b=>({date:day(b),visits:rows.reduce((n,r)=>n+(r.days?.[day(b)]||0),0)}))};
+    el('stats').replaceChildren(...['users','visits','videos','posters'].map(k=>{const p=document.createElement('p');p.textContent=k+': '+stats[k];return p}));
+    const max=Math.max(1,...stats.week.map(w=>w.visits));
+    el('week').replaceChildren(...stats.week.map(w=>{const p=document.createElement('div'),bar=document.createElement('progress');bar.max=max;bar.value=w.visits;p.append(w.date+': '+w.visits,bar);return p}));
+    el('cHead').value=cfg.headline;el('cBan').value=cfg.banner;
+  }
+  el('dashBtn').onclick=async()=>{el('dash').hidden=!el('dash').hidden;try{await load()}catch(e){el('report').textContent='Could not load the numbers. Try again.'}};
+  async function save(next){try{await cfgRef.set(next);cfg=next;show();el('cHead').value=cfg.headline;el('cBan').value=cfg.banner;el('report').textContent='Saved.'}catch(e){el('report').textContent='Could not save. Try again.'}}
+  el('cSave').onclick=()=>save({headline:el('cHead').value,banner:el('cBan').value});
+  el('agent').onclick=async()=>{
+    if(!ai||!stats)return el('report').textContent='The assistant is not available here.';
+    el('report').textContent='Reviewing…';
+    try{idea=await ai.json(`You manage a small reel-maker website for shop owners. Numbers (your own visits are not counted): ${JSON.stringify(stats)}. Current settings: ${JSON.stringify(cfg)}. Give a short honest reading of the numbers and suggest a headline and announcement. Invent no offers, prices or claims. JSON only: {"report":"","headline":"","banner":""}`,{cache:false});
+      el('report').textContent=`${idea.report} Suggested headline: “${idea.headline}”. Announcement: “${idea.banner}”.`;el('apply').hidden=false;
+    }catch(e){el('report').textContent='The assistant could not answer. Try again later.'}
+  };
+  el('apply').onclick=()=>{el('apply').hidden=true;save({headline:String(idea.headline||'').slice(0,60),banner:String(idea.banner||'').slice(0,120)})};
+})();
+</script></body></html>
